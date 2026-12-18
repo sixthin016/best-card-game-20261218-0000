@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide &amp; Ember — a duel of four suits</title>
+<meta name="description" content="Tide &amp; Ember: an original card duel against the Keeper of the Deep Table. Four suits, growing energy, visible enemy intent, three difficulties.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<main id="app">
+  <!-- ======================= TITLE ======================= -->
+  <section id="title-screen" class="screen">
+    <div class="title-suits" aria-hidden="true">
+      <span class="suit-ember">▲</span><span class="suit-tide">≋</span>
+      <span class="suit-grove">✿</span><span class="suit-stone">■</span>
+    </div>
+    <h1 class="game-title">TIDE <span class="amp">&amp;</span> EMBER</h1>
+    <p class="tagline">A duel of four suits against the Keeper of the Deep Table.<br>
+    Grow your ◆ energy, read the Keeper's intent, and burn the deep down to zero.</p>
+
+    <div class="title-cards" aria-hidden="true">
+      <div class="mini-card suit-ember-card"><div class="mini-cost">◆1</div><div class="mini-glyph">▲</div><div class="mini-name">Cinder Imp</div><div class="mini-stats">2 ⚔ · 1 ♥ · SWIFT</div></div>
+      <div class="mini-card suit-tide-card raised"><div class="mini-cost">◆5</div><div class="mini-glyph">≋</div><div class="mini-name">Tide Leviathan</div><div class="mini-stats">5 ⚔ · 7 ♥</div></div>
+      <div class="mini-card suit-grove-card"><div class="mini-cost">◆2</div><div class="mini-glyph">✿</div><div class="mini-name">Thorn Dryad</div><div class="mini-stats">2 ⚔ · 3 ♥</div></div>
+      <div class="mini-card suit-stone-card"><div class="mini-cost">◆4</div><div class="mini-glyph">■</div><div class="mini-name">Basalt Warden</div><div class="mini-stats">2 ⚔ · 6 ♥</div></div>
+    </div>
+
+    <div class="difficulty-row" role="radiogroup" aria-label="Difficulty">
+      <button class="diff-btn" data-diff="calm" role="radio" aria-checked="false">
+        <strong>☽ Calm Shallows</strong><small>Keeper 24 ♥ · gentle deck</small>
+      </button>
+      <button class="diff-btn selected" data-diff="keeper" role="radio" aria-checked="true">
+        <strong>≋ The Keeper</strong><small>Keeper 30 ♥ · the true duel</small>
+      </button>
+      <button class="diff-btn" data-diff="abyss" role="radio" aria-checked="false">
+        <strong>▲ Abyssal Court</strong><small>Keeper 36 ♥ · ruthless trades</small>
+      </button>
+    </div>
+
+    <button id="start-btn" class="big-btn">⚔ &nbsp;Sit at the Deep Table</button>
+    <p class="title-keys">Keys <kbd>1</kbd>–<kbd>8</kbd> play a card · <kbd>Space</kbd> end turn ·
+    <kbd>H</kbd> help · <kbd>M</kbd> mute · <kbd>R</kbd> restart &nbsp;—&nbsp; or click everything.</p>
+  </section>
+
+  <!-- ======================= BATTLE ======================= -->
+  <section id="battle-screen" class="screen hidden">
+    <div id="table">
+      <div id="enemy-zone" class="hero-zone enemy"></div>
+      <div id="intent-banner" title="What the Keeper plans to do next turn"></div>
+      <div id="enemy-board" class="board enemy-board" aria-label="Keeper's creatures"></div>
+
+      <div id="midline">
+        <div id="turn-badge">Turn 1</div>
+        <div id="midline-rule" aria-hidden="true"><span>▲</span><span>≋</span><span>✿</span><span>■</span></div>
+        <div id="phase-badge">Your move</div>
+      </div>
+
+      <div id="player-board" class="board player-board" aria-label="Your creatures"></div>
+      <div id="player-zone" class="hero-zone player"></div>
+      <div id="hand" aria-label="Your hand"></div>
+    </div>
+
+    <aside id="side-panel">
+      <div class="panel-head">
+        <span class="panel-logo">▲≋✿■</span>
+        <div>
+          <div class="panel-title">TIDE &amp; EMBER</div>
+          <div id="panel-diff" class="panel-sub">The Keeper · 30 ♥</div>
+        </div>
+      </div>
+      <div id="energy-box"></div>
+      <button id="end-turn-btn" class="big-btn end-turn">End Turn ⏵<small>Space</small></button>
+      <div class="panel-buttons">
+        <button id="help-btn" class="small-btn">? Help <kbd>H</kbd></button>
+        <button id="mute-btn" class="small-btn">♪ Sound <kbd>M</kbd></button>
+        <button id="restart-btn" class="small-btn">↻ Restart <kbd>R</kbd></button>
+      </div>
+      <div id="hint-line">Play a card, then attack with a glowing creature.</div>
+      <div id="suit-legend">
+        <div><span class="suit-ember">▲ Ember</span> burns fast</div>
+        <div><span class="suit-tide">≋ Tide</span> drains &amp; draws</div>
+        <div><span class="suit-grove">✿ Grove</span> mends &amp; rallies</div>
+        <div><span class="suit-stone">■ Stone</span> guards the deep</div>
+      </div>
+      <h2 class="log-title">Battle log</h2>
+      <ol id="battle-log" aria-live="polite"></ol>
+      <div id="deck-counts"></div>
+    </aside>
+  </section>
+
+  <!-- ======================= END ======================= -->
+  <section id="end-screen" class="screen hidden">
+    <div id="end-glyph" aria-hidden="true">▲</div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-text"></p>
+    <div id="end-stats"></div>
+    <div class="end-buttons">
+      <button id="again-btn" class="big-btn">↻ &nbsp;Duel Again</button>
+      <button id="title-btn" class="big-btn ghost">Return to Title</button>
+    </div>
+    <p class="title-keys">Press <kbd>R</kbd> to duel again.</p>
+  </section>
+
+  <!-- ======================= HELP ======================= -->
+  <div id="help-overlay" class="hidden" role="dialog" aria-label="How to play">
+    <div class="help-card">
+      <h2>How the Deep Table works</h2>
+      <p><strong>Goal.</strong> Reduce the Keeper from full ♥ to 0 before your own ♥ runs out.
+      You both draw from a 30-card deck of the four suits:
+      <span class="suit-ember">▲ Ember</span> burns fast,
+      <span class="suit-tide">≋ Tide</span> drains and draws,
+      <span class="suit-grove">✿ Grove</span> heals and rallies,
+      <span class="suit-stone">■ Stone</span> guards the deep.</p>
+      <p><strong>Energy ◆</strong> grows by 1 every turn (max 10) and refills.
+      A card costs the ◆ in its corner. Keys <kbd>1</kbd>–<kbd>8</kbd> play hand cards.</p>
+      <ul class="keyword-list">
+        <li><b>GUARD</b> — enemies must attack this creature first.</li>
+        <li><b>SWIFT</b> — can attack the turn it is played.</li>
+        <li><b>DRAIN</b> — damage it deals heals its hero.</li>
+        <li><b>SPARK</b> — a spell that deals direct damage.</li>
+        <li><b>MEND</b> — a spell that restores ♥.</li>
+        <li><b>DRAW</b> — draw extra cards.</li>
+        <li><b>RALLY</b> — your whole board gains +1 ⚔.</li>
+      </ul>
+      <p><strong>Combat.</strong> Click a glowing creature, then a highlighted target.
+      Attacker and defender wound each other at once. The banner above the Keeper's
+      board shows its <em>intent</em> — plan around it. <kbd>Space</kbd> ends your turn,
+      <kbd>Esc</kbd> cancels targeting or closes this help.</p>
+      <button id="help-close" class="big-btn">Back to the duel</button>
+    </div>
+  </div>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
